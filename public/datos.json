@@ -1,0 +1,10 @@
+{
+  "fecha": "",
+  "valores": {
+    "e12": [null, null], "e6": [null, null], "bce": [null, null], "bcedep": [null, null],
+    "fed": [null, null], "pboc": [null, null],
+    "es10": [null, null], "de10": [null, null], "us10": [null, null],
+    "ibex": [null, null], "stoxx": [null, null], "sp": [null, null], "nikkei": [null, null],
+    "eurusd": [null, null], "brent": [null, null], "oro": [null, null], "btc": [null, null]
+  }
+}

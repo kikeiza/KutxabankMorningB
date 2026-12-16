@@ -1,161 +1,105 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Morning Brief | Asesoramiento Financiero</title>
-  <!-- Tailwind CSS para diseño limpio y profesional -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Marked.js para renderizar el Markdown que devuelva tu modelo -->
-  <script src="https://cdn.jsdelivr.net/npm/marked@16.3.0/lib/marked.umd.js"></script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
-    body { font-family: 'Inter', sans-serif; }
-    .font-editorial { font-family: 'Newsreader', serif; }
-    /* Estilos limpios para el contenido generado en Markdown */
-    .brief-content h1, .brief-content h2, .brief-content h3 {
-      font-family: 'Newsreader', serif;
-      color: #0f172a;
-      font-weight: 600;
-      margin-top: 1.5rem;
-      margin-bottom: 0.5rem;
-    }
-    .brief-content h2 { font-size: 1.35rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.35rem; }
-    .brief-content h3 { font-size: 1.1rem; }
-    .brief-content p { margin-bottom: 0.9rem; line-height: 1.7; color: #334155; }
-    .brief-content ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 1rem; color: #334155; }
-    .brief-content li { margin-bottom: 0.4rem; line-height: 1.6; }
-    .brief-content strong { color: #0f172a; font-weight: 600; }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: white !important; }
-      .shadow-sm { box-shadow: none !important; border: none !important; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Brief</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--tinta:#14263d;--gris:#5d6b7c;--linea:#d9dee5;--acento:#a3122a;--fondo:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.45 "Source Sans 3",system-ui,sans-serif}
+.pagina{max-width:960px;margin:auto;padding:32px 20px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;border-bottom:3px solid var(--tinta);padding-bottom:16px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;margin:0}
+h1{font-size:2.2rem}h2{font-size:1.3rem}
+p{margin:4px 0 0;color:var(--gris)}
+button{font:inherit;padding:8px 14px;border:1px solid var(--tinta);border-radius:3px;background:var(--fondo);color:var(--tinta);cursor:pointer}
+button.principal{background:var(--tinta);color:#fff}
+nav{border-bottom:1px solid var(--linea)}
+nav button{border:0;border-bottom:3px solid var(--acento);border-radius:0;font-weight:600;padding:14px 0 10px}
+section{margin-top:36px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+th{font-weight:400;font-size:.85rem;color:var(--gris)}
+th,td{padding:9px 0 9px 12px;border-bottom:1px solid var(--linea);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td small{display:block;color:var(--gris)}
+.prioritario{border-top:3px solid var(--acento);padding-top:12px}
+.prioritario td:nth-child(2){font:600 1.5rem "Source Serif 4",Georgia,serif}
+.sube{color:#146c43}.baja{color:var(--acento)}
+@media print{.acciones,nav{display:none}.pagina{padding:0}section{break-inside:avoid}}
+</style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body>
+<div class="pagina">
+<header>
+  <div><h1>Morning Brief</h1><p id="fecha">Cargando datos…</p></div>
+  <div class="acciones">
+    <button class="principal" id="actualizar">Actualizar Brief</button>
+    <button id="copiar">Copiar texto</button>
+    <button onclick="print()">PDF / Imprimir</button>
+  </div>
+</header>
+<nav><button>Mercados y Macroeconomía</button></nav>
+<main id="brief"></main>
+</div>
+<script>
+// [clave, nombre, detalle, unidad, decimales]
+const BLOQUES = [
+ ["Euríbor y tipos de referencia", [
+  ["e12","Euríbor 12 meses","Hipotecas","%",3],
+  ["e6","Euríbor 6 meses","Revisión semestral","%",3],
+  ["bce","BCE, tipo oficial","Operaciones principales","%",2],
+  ["bcedep","BCE, facilidad de depósito","","%",2],
+  ["fed","Reserva Federal","Banda objetivo","%",2],
+  ["pboc","Banco Popular de China","Préstamo de referencia a 1 año","%",2]]],
+ ["Renta fija y deuda soberana", [
+  ["es10","Bono España 10 años","","%",2],
+  ["de10","Bono Alemania 10 años","","%",2],
+  ["us10","Tesoro EE. UU. 10 años","^TNX","%",2],
+  ["prima","Prima de riesgo España","Frente a Alemania"," pb",0]]],
+ ["Renta variable global", [
+  ["ibex","IBEX 35","España","",2],
+  ["stoxx","Euro Stoxx 50","Zona euro","",2],
+  ["sp","S&P 500","Estados Unidos","",2],
+  ["nikkei","Nikkei 225","Japón","",2]]],
+ ["Divisas, materias primas y criptoactivos", [
+  ["eurusd","EUR/USD","","",4],
+  ["brent","Petróleo Brent","Dólares por barril"," $",2],
+  ["oro","Oro","Dólares por onza"," $",2],
+  ["btc","Bitcoin","Frente al dólar"," $",0]]]
+];
+const num = (n,d) => n.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});
+const hay = n => typeof n === "number";
 
-  <!-- Barra superior corporativa -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 no-print">
-    <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-      <div>
-        <span class="text-xs uppercase tracking-widest text-amber-400 font-semibold">Market Intelligence</span>
-        <h1 class="font-editorial text-2xl tracking-tight">Morning Brief · Banca & Asesoramiento</h1>
-      </div>
-      <div class="text-right">
-        <p id="fecha-actual" class="text-xs text-slate-300 capitalize"></p>
-        <span id="estado-conexion" class="inline-flex items-center gap-1.5 text-xs text-emerald-400 mt-1">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Conectado
-        </span>
-      </div>
-    </div>
-  </header>
-
-  <!-- Contenido Principal -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-6 py-8">
-    
-    <!-- Barra de acciones para el asesor -->
-    <div class="bg-white border border-slate-200 rounded-xl p-4 mb-6 shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
-      <div class="text-sm text-slate-600">
-        Informe diario preparado para conversaciones comerciales con clientes.
-      </div>
-      <div class="flex items-center gap-2.5">
-        <button id="btn-generar" onclick="cargarBrief()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition cursor-pointer">
-          Actualizar Brief
-        </button>
-        <button onclick="copiarTexto()" id="btn-copiar" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-medium px-3.5 py-2 rounded-lg transition cursor-pointer">
-          Copiar texto
-        </button>
-        <button onclick="window.print()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-medium px-3.5 py-2 rounded-lg transition cursor-pointer">
-          PDF / Imprimir
-        </button>
-      </div>
-    </div>
-
-    <!-- Estado de carga (Cold start / Generando) -->
-    <div id="loader" class="hidden bg-white border border-slate-200 rounded-xl p-12 text-center shadow-sm">
-      <div class="inline-block w-8 h-8 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin mb-4"></div>
-      <h2 class="font-editorial text-xl text-slate-800 mb-1">Recopilando datos macroeconómicos y titulares...</h2>
-      <p class="text-sm text-slate-500">Si es la primera consulta de la mañana, el motor puede tardar 15-30 segundos en activarse.</p>
-    </div>
-
-    <!-- Mensaje de error -->
-    <div id="error-box" class="hidden bg-red-50 border border-red-200 text-red-800 rounded-xl p-5 mb-6 text-sm"></div>
-
-    <!-- Documento del Morning Brief -->
-    <article id="brief-container" class="bg-white border border-slate-200 rounded-xl p-8 md:p-10 shadow-sm">
-      <div id="brief-output">
-        <p class="text-slate-400 italic">Pulsa "Actualizar Brief" o espera un segundo mientras cargamos el informe de hoy...</p>
-      </div>
-    </article>
-
-  </main>
-
-  <footer class="max-w-4xl w-full mx-auto px-6 py-6 text-center text-xs text-slate-400 no-print">
-    Uso interno exclusivo para asesores financieros · Información de apoyo comercial
-  </footer>
-
-  <!-- Conexión con tu Space de Hugging Face -->
-  <script type="module">
-    import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
-
-    // ==========================================
-    // CONFIGURA AQUÍ LOS DATOS DE TU SPACE
-    // ==========================================
-    const HF_SPACE = "https://kikillo568-kutxabankmorningb.hf.space"; // Ej: "juanperez/morning-brief"
-    const ENDPOINT = "/renderizar_morning_brief_datos";            // Mira "Use via API" abajo en tu Space
-    const PARAMETROS = [];                  // Si tu función no pide inputs, déjalo así: []
-    // ==========================================
-
-    // Mostrar fecha formateada en español
-    const opcionesFecha = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    document.getElementById('fecha-actual').textContent = new Date().toLocaleDateString('es-ES', opcionesFecha);
-
-    window.cargarBrief = async function() {
-      const loader = document.getElementById('loader');
-      const container = document.getElementById('brief-container');
-      const output = document.getElementById('brief-output');
-      const errorBox = document.getElementById('error-box');
-      const btn = document.getElementById('btn-generar');
-
-      loader.classList.remove('hidden');
-      container.classList.add('hidden');
-      errorBox.classList.add('hidden');
-      btn.disabled = true;
-      btn.classList.add('opacity-50');
-
-      try {
-        const client = await Client.connect(HF_SPACE);
-        const result = await client.predict(ENDPOINT, PARAMETROS);
-
-        // Gradio devuelve un array en result.data; normalmente el texto está en result.data[0]
-        const textoBrief = Array.isArray(result.data) ? result.data[0] : result.data;
-
-        output.innerHTML = textoBrief || "No se recibió contenido del modelo.";
-        container.classList.remove('hidden');
-      } catch (err) {
-        console.error(err);
-        errorBox.textContent = "Error al conectar con el motor de análisis: " + err.message;
-        errorBox.classList.remove('hidden');
-      } finally {
-        loader.classList.add('hidden');
-        btn.disabled = false;
-        btn.classList.remove('opacity-50');
-      }
-    };
-
-    window.copiarTexto = function() {
-      const texto = document.getElementById('brief-output').innerText;
-      navigator.clipboard.writeText(texto);
-      const btn = document.getElementById('btn-copiar');
-      btn.textContent = "¡Copiado!";
-      setTimeout(() => btn.textContent = "Copiar texto", 2000);
-    };
-
-    // Cargar automáticamente al abrir la página
-    window.addEventListener('DOMContentLoaded', () => {
-      cargarBrief();
-    });
-  </script>
+async function cargar(){
+  const fecha = document.getElementById("fecha");
+  let datos = {valores:{}};
+  try {
+    const r = await fetch("datos.json",{cache:"no-store"});
+    if(!r.ok) throw 0;
+    datos = await r.json();
+    fecha.textContent = datos.fecha ? "Datos a " + datos.fecha : "Datos pendientes de rellenar";
+  } catch { fecha.textContent = "No se ha podido leer datos.json. Revisa que esté en la carpeta public."; }
+  const v = datos.valores || {};
+  if(v.es10 && v.de10 && hay(v.es10[0]) && hay(v.de10[0])) v.prima = [(v.es10[0]-v.de10[0])*100];
+  document.getElementById("brief").innerHTML = BLOQUES.map(([titulo,filas],i) =>
+    `<section class="${i?"":"prioritario"}"><h2>${titulo}</h2><table>
+    <tr><th>Referencia</th><th>Último</th><th>Variación diaria</th></tr>` +
+    filas.map(([k,nombre,detalle,u,d]) => {
+      const [valor,cambio] = v[k] || [];
+      const texto = k==="fed" && typeof valor==="string" ? valor : hay(valor) ? num(valor,d)+u : "—";
+      // Bolsas, divisas y materias primas: variación en %. Tipos y bonos: en puntos.
+      const c = hay(cambio) ? (cambio>0?"+":"")+num(cambio,i>1?2:3)+(i>1?" %":"") : "—";
+      return `<tr><td>${nombre}<small>${detalle}</small></td><td>${texto}</td>
+        <td class="${cambio>0?"sube":cambio<0?"baja":""}">${c}</td></tr>`;
+    }).join("") + "</table></section>").join("");
+}
+document.getElementById("actualizar").onclick = cargar;
+document.getElementById("copiar").onclick = e => navigator.clipboard.writeText(
+  document.getElementById("fecha").textContent + "\n\n" + document.getElementById("brief").innerText
+).then(() => e.target.textContent = "Copiado");
+cargar();
+</script>
 </body>
 </html>
