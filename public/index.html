@@ -84,7 +84,7 @@
 
     <!-- Documento del Morning Brief -->
     <article id="brief-container" class="bg-white border border-slate-200 rounded-xl p-8 md:p-10 shadow-sm">
-      <div id="brief-output" class="brief-content text-slate-700">
+      <div id="brief-output">
         <p class="text-slate-400 italic">Pulsa "Actualizar Brief" o espera un segundo mientras cargamos el informe de hoy...</p>
       </div>
     </article>
@@ -131,7 +131,7 @@
         // Gradio devuelve un array en result.data; normalmente el texto está en result.data[0]
         const textoBrief = Array.isArray(result.data) ? result.data[0] : result.data;
 
-        output.innerHTML = marked.parse(textoBrief || "No se recibió contenido del modelo.");
+        output.innerHTML = textoBrief || "No se recibió contenido del modelo.";
         container.classList.remove('hidden');
       } catch (err) {
         console.error(err);
