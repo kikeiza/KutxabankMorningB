@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Brief</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0b0c;--tarjeta:#151516;--linea:#2b2b2e;--texto:#f2f2f2;--gris:#9b9ba1;--rojo:#e30613;--sube:#3ddc84;--baja:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.35 "Source Sans 3",system-ui,sans-serif}
+.pagina{max-width:1600px;margin:auto;padding:16px 24px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:2px solid var(--rojo)}
+.marca{display:flex;align-items:center;gap:16px}
+.logo{background:#fff;border-radius:8px;padding:6px 10px;display:flex}
+.logo img{height:46px;display:block}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;margin:0}
+h1{font-size:1.7rem}h2{font-size:1.05rem;color:var(--rojo);text-transform:uppercase;letter-spacing:.06em;font-family:"Source Sans 3",sans-serif;font-weight:600}
+#fecha{margin:2px 0 0;color:var(--gris)}
+button{font:inherit;font-weight:600;padding:8px 14px;border:1px solid #4a4a4e;border-radius:4px;background:transparent;color:var(--texto);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:hover{border-color:var(--texto)}
+button.principal{background:var(--rojo);border-color:var(--rojo)}
+button:disabled{opacity:.7;cursor:wait}
+.rueda{width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:gira .8s linear infinite;display:none}
+.cargando .rueda{display:inline-block}
+@keyframes gira{to{transform:rotate(360deg)}}
+nav{margin-top:10px}
+nav span{display:inline-block;color:var(--texto);font-weight:600;border-bottom:3px solid var(--rojo);padding:4px 0 6px}
+#brief{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:14px;transition:opacity .2s}
+.cargando #brief{opacity:.35}
+section{background:var(--tarjeta);border:1px solid var(--linea);border-radius:8px;padding:12px 16px}
+section:first-child{border-top:3px solid var(--rojo)}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--linea);font-variant-numeric:tabular-nums}
+h2+.fila{border-top:0;margin-top:4px}
+.nombre small{display:block;color:var(--gris);font-size:.78rem;line-height:1.2}
+.valor{text-align:right;font:600 1.15rem "Source Serif 4",Georgia,serif;white-space:nowrap}
+.valor small{display:block;font:600 .8rem "Source Sans 3",sans-serif}
+.sube{color:var(--sube)}.baja{color:var(--baja)}.igual{color:var(--gris)}
+@media print{
+ body{background:#fff;color:#000}section{background:#fff;border-color:#ccc}
+ .acciones,nav{display:none}.nombre small{color:#555}.pagina{padding:0}
+}
+</style>
+</head>
+<body>
+<div class="pagina" id="pagina">
+<header>
+  <div class="marca">
+    <div class="logo"><img src="logo.png" alt="Kutxabank"></div>
+    <div><h1>Morning Brief</h1><p id="fecha">Cargando datos…</p></div>
+  </div>
+  <div class="acciones">
+    <button class="principal" id="actualizar"><span class="rueda"></span><span id="txt-act">Actualizar Brief</span></button>
+    <button id="copiar">Copiar texto</button>
+    <button onclick="print()">PDF / Imprimir</button>
+  </div>
+</header>
+<nav><span>Mercados y Macroeconomía</span></nav>
+<main id="brief"></main>
+</div>
+<script>
+// [clave, nombre, detalle, unidad, decimales]
+const BLOQUES = [
+ ["Euríbor y tipos de referencia", [
+  ["e12","Euríbor 12 meses","Hipotecas","%",3],
+  ["e6","Euríbor 6 meses","Revisión semestral","%",3],
+  ["bce","BCE, tipo oficial","Operaciones principales","%",2],
+  ["bcedep","BCE, facilidad de depósito","","%",2],
+  ["fed","Reserva Federal","Banda objetivo","%",2],
+  ["pboc","Banco Popular de China","Préstamo de referencia a 1 año","%",2]]],
+ ["Renta fija y deuda soberana", [
+  ["es10","Bono España 10 años","","%",2],
+  ["de10","Bono Alemania 10 años","","%",2],
+  ["us10","Tesoro EE. UU. 10 años","^TNX","%",2],
+  ["prima","Prima de riesgo España","Frente a Alemania"," pb",0]]],
+ ["Renta variable global", [
+  ["ibex","IBEX 35","España","",2],
+  ["stoxx","Euro Stoxx 50","Zona euro","",2],
+  ["sp","S&P 500","Estados Unidos","",2],
+  ["nikkei","Nikkei 225","Japón","",2]]],
+ ["Divisas, materias primas y cripto", [
+  ["eurusd","EUR/USD","","",4],
+  ["brent","Petróleo Brent","Dólares por barril"," $",2],
+  ["oro","Oro","Dólares por onza"," $",2],
+  ["btc","Bitcoin","Frente al dólar"," $",0]]]
+];
+const num = (n,d) => n.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});
+const hay = n => typeof n === "number";
+const pausa = ms => new Promise(r => setTimeout(r,ms));
+
+async function cargar(){
+  const pagina = document.getElementById("pagina"), btn = document.getElementById("actualizar");
+  pagina.classList.add("cargando"); btn.disabled = true;
+  document.getElementById("txt-act").textContent = "Actualizando datos…";
+  const fecha = document.getElementById("fecha");
+  let datos = {valores:{}};
+  try {
+    const [r] = await Promise.all([fetch("datos.json?t="+Date.now(),{cache:"no-store"}), pausa(700)]);
+    if(!r.ok) throw 0;
+    datos = await r.json();
+    fecha.textContent = datos.fecha ? "Datos a " + datos.fecha : "Datos pendientes de rellenar";
+  } catch { fecha.textContent = "No se ha podido leer datos.json"; }
+  const v = datos.valores || {};
+  if(v.es10 && v.de10 && hay(v.es10[0]) && hay(v.de10[0])) v.prima = [(v.es10[0]-v.de10[0])*100, null, "Calculada con las medias mensuales"];
+  document.getElementById("brief").innerHTML = BLOQUES.map(([titulo,filas]) =>
+    `<section><h2>${titulo}</h2>` + filas.map(([k,nombre,detalle,u,d]) => {
+      const [valor,cambio,nota] = v[k] || [];
+      const bolsa = ["ibex","stoxx","sp","nikkei","eurusd","brent","oro","btc"].includes(k);
+      const texto = typeof valor==="string" ? valor : hay(valor) ? num(valor,d)+u : "—";
+      const c = hay(cambio) ? (cambio>0?"+":"")+num(cambio,bolsa?2:3)+(bolsa?" %":"") : "";
+      const clase = cambio>0?"sube":cambio<0?"baja":"igual";
+      return `<div class="fila"><div class="nombre">${nombre}<small>${[detalle,nota].filter(Boolean).join(" · ")}</small></div>
+        <div class="valor">${texto}<small class="${clase}">${c}</small></div></div>`;
+    }).join("") + "</section>").join("");
+  pagina.classList.remove("cargando"); btn.disabled = false;
+  document.getElementById("txt-act").textContent = "Actualizar Brief";
+}
+document.getElementById("actualizar").onclick = cargar;
+document.getElementById("copiar").onclick = e => {
+  navigator.clipboard.writeText(document.getElementById("fecha").textContent+"\n\n"+document.getElementById("brief").innerText);
+  e.target.textContent = "¡Copiado!"; setTimeout(() => e.target.textContent = "Copiar texto", 2000);
+};
+cargar();
+</script>
+</body>
+</html>
