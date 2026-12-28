@@ -1,0 +1,102 @@
+{
+ "fecha": "28/12/2026",
+ "fuentes": {
+  "Expansión": [
+   {
+    "t": "La inversión hotelera enfila un año récord gracias al capital español",
+    "l": "https://www.expansion.com/empresas/transporte/2026/11/05/inversion-hotelera-enfila-ano-record-gracias-capital-espanol.html",
+    "f": "Thu, 05 Nov 2026 00:01"
+   },
+   {
+    "t": "ACS negocia construir la sede mundial de Oracle por 4.000 millones",
+    "l": "https://www.expansion.com/empresas/construccion-servicios/2026/11/05/acs-negocia-construir-sede-mundial-oracle-4-000-millones.html",
+    "f": "Thu, 05 Nov 2026 00:00"
+   },
+   {
+    "t": "Acesur y Dcoop ganan la puja por Deoleo, el dueño de Carbonell",
+    "l": "https://www.expansion.com/empresas/2026/11/05/acesur-dcoop-ganan-puja-deoleo-dueno-carbonell.html",
+    "f": "Thu, 05 Nov 2026 00:33"
+   },
+   {
+    "t": "Santander posiciona su gestora ante la nueva cuenta de inversión",
+    "l": "https://www.expansion.com/empresas/banca/2026/11/05/santander-posiciona-gestora-nueva-cuenta-inversion.html",
+    "f": "Thu, 05 Nov 2026 00:01"
+   },
+   {
+    "t": "Unicaja ficha a Spencer Stuart para que busque al sucesor de Sevilla",
+    "l": "https://www.expansion.com/empresas/banca/2026/11/05/unicaja-ficha-spencer-stuart-busque-sucesor-sevilla.html",
+    "f": "Thu, 05 Nov 2026 00:00"
+   },
+   {
+    "t": "Las 'midterms' revolucionan el mapa de ganadores y perdedores en Bolsa de la IA",
+    "l": "https://www.expansion.com/mercados/el-foco-del-dia/2026/11/05/midterms-revolucionan-mapa-ganadores-perdedores-bolsa-ia.html",
+    "f": "Thu, 05 Nov 2026 00:15"
+   }
+  ],
+  "El Economista": [],
+  "Cinco Días": [
+   {
+    "t": "El Tesoro paga casi el 3% en letras a nueve meses y el 2,494% a tres meses",
+    "l": "https://cincodias.elpais.com/cincodias/2023/02/14/mercados/1676368598_527030.html#?ref=rss&format=simple&link=link",
+    "f": "Tue, 14 Feb 2023 11:01"
+   },
+   {
+    "t": "Las aerolíneas rechazan sufragar la ampliación de El Prat por el mar",
+    "l": "https://cincodias.elpais.com/cincodias/2023/02/13/companias/1676304124_984621.html#?ref=rss&format=simple&link=link",
+    "f": "Tue, 14 Feb 2023 12:03"
+   },
+   {
+    "t": "Inditex, Mercadona y El Corte Inglés, entre las 120 mayores empresas familiares del mundo",
+    "l": "https://cincodias.elpais.com/cincodias/2023/02/13/companias/1676294586_668654.html#?ref=rss&format=simple&link=link",
+    "f": "Tue, 14 Feb 2023 06:14"
+   },
+   {
+    "t": "Naturgy y Enagás presentan en La Robla su proyecto de hidrógeno verde con una inversión de 485 millones",
+    "l": "https://cincodias.elpais.com/cincodias/2023/02/14/companias/1676373974_875860.html#?ref=rss&format=simple&link=link",
+    "f": "Tue, 14 Feb 2023 13:55"
+   },
+   {
+    "t": "El presidente de BBVA ganó 8,29 millones en 2022, un 5,7% más, y el consejero delegado 7,15 millones",
+    "l": "https://cincodias.elpais.com/cincodias/2023/02/14/companias/1676360376_360086.html#?ref=rss&format=simple&link=link",
+    "f": "Tue, 14 Feb 2023 13:57"
+   },
+   {
+    "t": "Díaz confirma que con la subida del SMI se cumple el objetivo de alcanzar el 60% del salario medio",
+    "l": "https://cincodias.elpais.com/cincodias/2023/02/14/economia/1676377652_747450.html#?ref=rss&format=simple&link=link",
+    "f": "Tue, 14 Feb 2023 14:33"
+   }
+  ],
+  "Investing.com": [
+   {
+    "t": "¿Por qué cae hoy la acción de Qualcomm?",
+    "l": "https://es.investing.com/news/stock-market-news/por-que-cae-hoy-la-accion-de-qualcomm-93CH-3974995",
+    "f": "2026-12-28 16:59:30"
+   },
+   {
+    "t": "Las acciones de Abacus Global Management caen tras advertir sobre sus estados financieros",
+    "l": "https://es.investing.com/news/stock-market-news/las-acciones-de-abacus-global-management-caen-tras-advertir-sobre-sus-estados-financieros-3974993",
+    "f": "2026-12-28 16:52:28"
+   },
+   {
+    "t": "Apuestas sospechosas sobre Cuba detectadas en Polymarket",
+    "l": "https://es.investing.com/news/economy-news/apuestas-sospechosas-sobre-cuba-detectadas-en-polymarket-3974992",
+    "f": "2026-12-28 16:49:43"
+   },
+   {
+    "t": "Disney se vincula con DAZN mientras la plataforma explora su posible venta",
+    "l": "https://es.investing.com/news/stock-market-news/disney-se-vincula-con-dazn-mientras-la-plataforma-explora-su-posible-venta-3974988",
+    "f": "2026-12-28 16:34:08"
+   },
+   {
+    "t": "Trill AB compra acciones de DiaMedica Therapeutics por 12,5 millones de dólares",
+    "l": "https://es.investing.com/news/insider-trading-news/trill-ab-compra-acciones-de-diamedica-therapeutics-por-125-millones-de-dolares-93CH-3974987",
+    "f": "2026-12-28 16:31:33"
+   },
+   {
+    "t": "¿Por qué las acciones de Alpha Tau Medical se disparan hoy?",
+    "l": "https://es.investing.com/news/stock-market-news/por-que-las-acciones-de-alpha-tau-medical-se-disparan-hoy-93CH-3974985",
+    "f": "2026-12-28 16:24:23"
+   }
+  ]
+ }
+}
